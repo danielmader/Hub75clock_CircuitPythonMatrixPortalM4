@@ -17,10 +17,10 @@ Decisions for the second design (Mad, 2026-12-04):
 - Screws in the six M3 inserts clamp the frame pieces: magnet screws in the top three, plain M3 screws
   in the bottom three. Mad has only three working magnet screws (a fourth has a broken magnet).
 - Magnet diameter about 13 mm and about 8 g per magnet screw (Mad); the model keeps 14 mm.
+- The USB edge of the MatrixPortal sticks out 11.1 mm past the panel edge (Mad, measured).
 - Panel thickness: 13.8 mm (caliper).
 
 Open:
 
 1. Mad: review the renders in `CAD/build/preview/` and the model in `CAD/build/frame_assembly.FCStd`.
-2. Measure `BOARD_OVERHANG` (see `CAD/README.md`).
-3. Check in the slicer, test print, and compare the SHT40 with a reference thermometer.
+2. Check in the slicer, test print, and compare the SHT40 with a reference thermometer.

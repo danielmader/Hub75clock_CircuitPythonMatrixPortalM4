@@ -24,7 +24,7 @@ REF = os.path.join(HERE, "ref")
 OUT = os.path.join(HERE, "build")
 
 # ---------------------------------------------------------------------------
-# Sourced dimensions. "CHECK" marks values that are estimates; measure them.
+# Sourced dimensions: drawing, retailer, Adafruit STEP models, Mad's measurements
 # ---------------------------------------------------------------------------
 PANEL_L = 256.0  # retailer 25.6 cm; shell drawing ref/RGB-Matrix-P4-64x32-2D.dwg: 255.7
 PANEL_H = 128.0  # retailer 12.8 cm; drawing: 127.7
@@ -37,7 +37,7 @@ MAG_D = 14.0  # Mad: about 13 (2026-12-04); 14 keeps a margin
 MAG_H = 12.25  # magnet top above frame, caliper
 MAG_MASS = 8.0  # g per magnet screw; Mad: plausible (2026-12-04)
 SCREW_MASS = 1.0  # g per M3 screw, estimate
-BOARD_OVERHANG = 10.5  # CHECK: USB edge of the board beyond the panel edge, photo estimate
+BOARD_OVERHANG = 11.1  # USB edge of the board beyond the panel edge; Mad, about 11.1 (2026-12-04)
 BOARD_Z0 = 8.0 - 7.21  # capacitor top 8.0 above frame (caliper) - 7.21 (STEP)
 
 # MatrixPortal M4, Adafruit STEP 4745 (board-local: x from USB edge, y from STEMMA edge)

@@ -63,12 +63,6 @@ The checks are:
 - the STEMMA QT cable can reach the sensor
 - each piece is one solid and fits a 250 mm print bed
 
-## Values still to measure
-
-`housing.py` marks estimates with `CHECK`. Measure this before printing:
-
-- `BOARD_OVERHANG`: how far the USB edge of the MatrixPortal sticks out past the panel edge (now 10.5, from a photo)
-
 ## Sources (`ref/`)
 
 - `MatrixPortalM4_4745.step`, `SHT40_4885.step`: [adafruit/Adafruit_CAD_Parts](https://github.com/adafruit/Adafruit_CAD_Parts), MIT licence
