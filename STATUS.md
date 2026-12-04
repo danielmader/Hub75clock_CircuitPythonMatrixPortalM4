@@ -2,7 +2,7 @@
 
 ## Housing (`CAD/`), 2026-12-04
 
-Second design modelled in `CAD/housing.py`: box frame in four pieces with integrated feet (variant H2,
+Second design modelled in `CAD/housing.py`: box frame in two halves with integrated feet (variant H2,
 40 mm deep). `CAD/build.sh` passes all checks. Mad rejected the first design (end cap, pod below the
 panel, feet at 15°) on 2026-12-04; git history keeps it.
 
@@ -10,11 +10,13 @@ Decisions for the second design (Mad, 2026-12-04):
 
 - Box frame around the whole panel, about 29 mm deep, so its rear is level with the magnet faces.
 - Frame width seen from the front: 15 mm at both ends, 8 mm at the top and bottom.
-- SHT40 in its own chamber in the bottom bar, about 70 mm from the MatrixPortal end, with vents to the
+- SHT40 in its own chamber in the bottom of the frame, about 70 mm from the MatrixPortal end, with vents to the
   bottom and the rear. It must not hang below the frame.
 - Main use: hanging from a steel strip at a bookshelf, held by the top three magnets. Standing is
-  optional, at about 7° tilt, on feet built into the end pieces that reach 11 mm behind the frame (H2).
-- Screws in the six M3 inserts clamp the frame pieces: magnet screws in the top three, plain M3 screws
+  optional, at about 7° tilt, on feet built into the frame ends that reach 11 mm behind the frame (H2).
+- Two halves split at the panel centre, not four pieces: fewer seams, and the centre screws close
+  them (Mad, 2026-12-04). The corner holes are slots; a key on one half lines up the seam.
+- Screws in the six M3 inserts clamp the halves: magnet screws in the top three, plain M3 screws
   in the bottom three. Mad has only three working magnet screws (a fourth has a broken magnet).
 - Magnet diameter about 13 mm and about 8 g per magnet screw (Mad); the model keeps 14 mm.
 - The USB edge of the MatrixPortal sticks out 11.1 mm past the panel edge (Mad, measured).

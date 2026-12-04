@@ -1,9 +1,11 @@
 """Parametric 3D-printable frame for the HUB75 clock.
 
-A box frame around the panel, printed in four pieces: two end pieces (with the
-integrated feet; the one at the MatrixPortal end also covers the board) and a top and a
-bottom bar (the bottom bar holds the SHT40 chamber). Screws in the panel's six M3 inserts
-clamp the pieces: magnet screws in the top three, plain M3 screws in the bottom three. Run ./build.sh (FreeCAD 1.1, headless). Output goes to build/.
+A box frame around the panel, printed in two halves split at the panel centre. Each half
+slides on from its end and carries a foot; the half at the MatrixPortal end also covers
+the board and holds the SHT40 chamber. Screws in the panel's six M3 inserts clamp the
+halves: magnet screws in the top three, plain M3 screws in the bottom three. The centre
+screws press a half flange of each half, so they also close the seam.
+Run ./build.sh (FreeCAD 1.1, headless). Output goes to build/.
 
 Coordinate system (rear view): origin = panel centre on the rear plane of the plastic
 frame. X points right as seen from behind (the MatrixPortal end is at -X), Y up,
@@ -65,7 +67,8 @@ FIT = 0.3  # gap frame <-> panel
 RAIL_GAP = 0.8  # frame stays this far behind the magnet faces
 WALL_Z0 = 0.5  # inner walls end this far above the panel's rear plane
 MAG_HOLE = MAG_D + 1.5
-SPLIT_X = 108.0  # end pieces reach from here to the ends; bars are 2 * SPLIT_X long
+SLOT = 0.75  # corner holes are slots +-SLOT along X, so the halves can close the seam
+KEY_L, KEY_T, KEY_CL = 6.0, 1.2, 0.15  # alignment key across the seam: half length, thickness, play
 USB_W, USB_H, USB_R = 16.0, 10.0, 2.5  # opening for the plug overmould
 BTN_HOLE = 3.0
 COVER_CL = 2.0  # gap cover <-> board
@@ -133,7 +136,7 @@ def mp_global(x, y, z=0.0):
 
 
 # ---------------------------------------------------------------------------
-# Sensor chamber (in the bottom bar) geometry
+# Sensor chamber (in the bottom of the frame) geometry
 # ---------------------------------------------------------------------------
 CH_X0 = CHAMBER_X - (7.0 + SHT_L + 1.0) / 2  # inner -X face; 7 mm room for the plug
 CH_X1 = CH_X0 + 7.0 + SHT_L + 1.0
@@ -146,7 +149,7 @@ def sht_global(x, y, z=0.0):
 
 
 def make_chamber():
-    """Walls of the sensor chamber, and the cuts it needs in the bar."""
+    """Walls of the sensor chamber, and the cuts it needs in the frame."""
     zi = Z_FRONT + FRONT
     walls = [
         box(CH_X0 - WALL, CH_X0, -YF, -YP - FIT, zi, ZT),
@@ -189,17 +192,45 @@ def make_ring():
         if x != 0:
             sx = 1 if x > 0 else -1
             t.append(box(x, sx * (XF - WALL / 2), y - 3, y + 3, 0, ZT))
+        else:
+            t.append(centre_gusset(y))
         tubes.append(fuse_all(t))
     ring = fuse_all([ring] + tubes)
     holes = []
     for x, y in INSERTS:
         holes.append(cyl("z", (x, y), FLANGE_T, ZT + 1, MAG_HOLE))
-        holes.append(cyl("z", (x, y), -1, FLANGE_T + 1, 3.4))
+        hl = SLOT if x != 0 else 0.0
+        holes += [cyl("z", (x + dx, y), -1, FLANGE_T + 1, 3.4) for dx in (-hl, hl)]
+        if hl:
+            holes.append(box(x - hl, x + hl, y - 1.7, y + 1.7, -1, FLANGE_T + 1))
     return ring.cut(fuse_all(holes))
 
 
+def centre_gusset(y):
+    """45-degree gusset from the centre tube to the outer wall. The halves print standing on
+    their ends, so the tube halves at the seam would otherwise start in mid-air."""
+    sy = 1 if y > 0 else -1
+    r = (MAG_HOLE + 2 * WALL) / 2
+    c = r * math.cos(math.radians(45))
+    y0, yw = y - sy * c, sy * (YF - WALL)
+    pts = [(-c - abs(yw - y0), yw), (-c, y0), (c, y0), (c + abs(yw - y0), yw)]
+    face = Part.Face(Part.makePolygon([V(px, py, 0) for px, py in pts + [pts[0]]]))
+    return face.extrude(V(0, 0, ZT))
+
+
+def seam_key(sy):
+    """L-shaped key on the +X half that reaches into the -X half along the outer wall and
+    the front band, so both halves line up at the seam."""
+    yw, yi, zf = sy * (YF - WALL), sy * (YP + FIT + 0.5), Z_FRONT + FRONT
+    parts = []
+    for x0, x1, cl in ((0, KEY_L, 0.0), (-KEY_L, 0, KEY_CL)):  # fused part, reaching part
+        parts.append(box(x0, x1, yw - sy * cl, yw - sy * (KEY_CL + KEY_T), zf + cl, -1.0))
+        parts.append(box(x0, x1, yi, yw - sy * cl, zf + cl, zf + KEY_CL + KEY_T))
+    return fuse_all(parts)
+
+
 def make_foot(sx):
-    """Integrated foot under an end piece; its sole is level when the panel leans back TILT."""
+    """Integrated foot under a frame end; its sole is level when the panel leans back TILT."""
     yz = [(-YF - TOE, Z_FRONT), (-YF - FOOT_TIP, Z_FRONT + FOOT_D), (-YP - FIT, Z_FRONT + FOOT_D),
           (-YP - FIT, Z_FRONT)]
     x0, x1 = (XP + FIT, XF) if sx > 0 else (-XF, -XP - FIT)
@@ -242,15 +273,11 @@ def make_pieces():
     chamber, chamber_cuts = make_chamber()
     big = 500
     pieces = {}
-    left = ring.common(box(-big, -SPLIT_X, -big, big, -big, big))
-    left = fuse_all([left, make_cover(), make_foot(-1)]).cut(end_openings())
-    pieces["end_board"] = left
-    right = ring.common(box(SPLIT_X, big, -big, big, -big, big))
-    pieces["end_plain"] = fuse_all([right, make_foot(1)])
-    mid = box(-SPLIT_X, SPLIT_X, -big, big, -big, big)
-    pieces["bar_top"] = ring.common(mid).common(box(-big, big, 0, big, -big, big))
-    bottom = ring.common(mid).common(box(-big, big, -big, 0, -big, big))
-    pieces["bar_bottom"] = bottom.fuse(chamber).cut(chamber_cuts)
+    left = ring.common(box(-big, 0, -big, big, -big, big))
+    left = fuse_all([left, make_cover(), make_foot(-1), chamber])
+    pieces["half_board"] = left.cut(end_openings()).cut(chamber_cuts)
+    right = ring.common(box(0, big, -big, big, -big, big))
+    pieces["half_plain"] = fuse_all([right, make_foot(1), seam_key(1), seam_key(-1)])
     return {k: v.cut(panel_cut).removeSplitter() for k, v in pieces.items()}
 
 
@@ -291,10 +318,8 @@ def overlap(a, b):
 
 
 SLIDE = {  # direction in which each piece comes off; it slides on in the opposite one
-    "end_board": V(-1, 0, 0),
-    "end_plain": V(1, 0, 0),
-    "bar_top": V(0, 1, 0),
-    "bar_bottom": V(0, -1, 0),
+    "half_board": V(-1, 0, 0),
+    "half_plain": V(1, 0, 0),
 }
 
 
@@ -373,18 +398,16 @@ def check(report, pieces, panel, mp, sht, mags):
         bb = print_pose(p, name).BoundBox
         item(f"{name}: one solid, print size x/y/z (mm)",
              f"{len(p.Solids)}, {bb.XLength:.1f} / {bb.YLength:.1f} / {bb.ZLength:.1f}",
-             len(p.Solids) == 1 and bb.XLength < 250 and bb.YLength < 250)
+             len(p.Solids) == 1 and max(bb.XLength, bb.YLength, bb.ZLength) < 250)
     return ok
 
 
 # ---------------------------------------------------------------------------
 # Export
 # ---------------------------------------------------------------------------
-POSE = {  # rotation that puts the outer face of each piece on the bed: (axis, degrees)
-    "end_board": (V(0, 1, 0), -90),
-    "end_plain": (V(0, 1, 0), 90),
-    "bar_top": (V(1, 0, 0), -90),
-    "bar_bottom": (V(1, 0, 0), 90),
+POSE = {  # rotation that stands each half on its end face: (axis, degrees)
+    "half_board": (V(0, 1, 0), -90),
+    "half_plain": (V(0, 1, 0), 90),
 }
 
 
