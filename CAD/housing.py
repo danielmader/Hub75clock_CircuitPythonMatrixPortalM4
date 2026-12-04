@@ -27,7 +27,7 @@ OUT = os.path.join(HERE, "build")
 # ---------------------------------------------------------------------------
 PANEL_L = 256.0  # retailer 25.6 cm; shell drawing ref/RGB-Matrix-P4-64x32-2D.dwg: 255.7
 PANEL_H = 128.0  # retailer 12.8 cm; drawing: 127.7
-PANEL_T = 14.0  # CHECK: retailer 1.4 cm (drawing: plastic shell alone 12.0)
+PANEL_T = 13.8  # caliper (retailer 1.4 cm; drawing: plastic shell alone 12.0)
 INSERT_X, INSERT_Y = 120.0, 56.0  # M3 inserts at the corners, drawing (block screw_m3_g)
 MAG_D = 14.0  # CHECK: magnet diameter, photo estimate
 MAG_H = 12.25  # magnet top above frame, caliper
