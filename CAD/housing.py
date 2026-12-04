@@ -1,9 +1,9 @@
 """Parametric 3D-printable frame for the HUB75 clock.
 
-A box frame around the panel, printed in four pieces: two end pieces (with the corner
-magnets and the integrated feet; the one at the MatrixPortal end also covers the board)
-and a top and a bottom bar (each held by the centre magnet; the bottom bar holds the
-SHT40 chamber). Run ./build.sh (FreeCAD 1.1, headless). Output goes to build/.
+A box frame around the panel, printed in four pieces: two end pieces (with the
+integrated feet; the one at the MatrixPortal end also covers the board) and a top and a
+bottom bar (the bottom bar holds the SHT40 chamber). Screws in the panel's six M3 inserts
+clamp the pieces: magnet screws in the top three, plain M3 screws in the bottom three. Run ./build.sh (FreeCAD 1.1, headless). Output goes to build/.
 
 Coordinate system (rear view): origin = panel centre on the rear plane of the plastic
 frame. X points right as seen from behind (the MatrixPortal end is at -X), Y up,
@@ -31,9 +31,12 @@ PANEL_H = 128.0  # retailer 12.8 cm; drawing: 127.7
 PANEL_T = 13.8  # caliper
 PANEL_MASS = 260.0  # g, retailer
 INSERTS = [(sx * 120.0, sy * 56.0) for sx in (-1, 0, 1) for sy in (-1, 1)]  # M3, drawing
-MAG_D = 14.0  # CHECK: magnet diameter, photo estimate
+MAGNETS = [i for i in INSERTS if i[1] > 0]  # magnet screws (Mad has three)
+SCREWS = [i for i in INSERTS if i[1] < 0]  # plain M3 screws
+MAG_D = 14.0  # Mad: about 13 (2026-12-04); 14 keeps a margin
 MAG_H = 12.25  # magnet top above frame, caliper
-MAG_MASS = 8.0  # CHECK: g per magnet screw, estimate
+MAG_MASS = 8.0  # g per magnet screw; Mad: plausible (2026-12-04)
+SCREW_MASS = 1.0  # g per M3 screw, estimate
 BOARD_OVERHANG = 10.5  # CHECK: USB edge of the board beyond the panel edge, photo estimate
 BOARD_Z0 = 8.0 - 7.21  # capacitor top 8.0 above frame (caliper) - 7.21 (STEP)
 
@@ -276,7 +279,7 @@ def place_sht(s):
 
 
 def magnets():
-    return Part.makeCompound([cyl("z", c, FLANGE_T, MAG_TOP, MAG_D) for c in INSERTS])
+    return Part.makeCompound([cyl("z", c, FLANGE_T, MAG_TOP, MAG_D) for c in MAGNETS])
 
 
 def overlap(a, b):
@@ -288,7 +291,8 @@ def overlap(a, b):
 def stability(pieces):
     """Tipping angles (deg) when standing on the feet; mass estimates as noted above."""
     items = [(PANEL_MASS, V(0, 0, -PANEL_T / 2)), (MP_MASS, mp_global(MP_L / 2, MP_W / 2, 3))]
-    items += [(MAG_MASS, V(x, y, FLANGE_T + MAG_H / 2)) for x, y in INSERTS]
+    items += [(MAG_MASS, V(x, y, FLANGE_T + MAG_H / 2)) for x, y in MAGNETS]
+    items += [(SCREW_MASS, V(x, y, FLANGE_T)) for x, y in SCREWS]
     items += [(s.Volume / 1000 * PETG_DENSITY, s.CenterOfMass) for p in pieces.values() for s in p.Solids]
     m = sum(i[0] for i in items)
     g = sum((i[1] * i[0] for i in items), V(0, 0, 0)) * (1 / m)

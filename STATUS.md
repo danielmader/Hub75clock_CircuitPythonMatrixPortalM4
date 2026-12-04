@@ -14,11 +14,13 @@ Decisions for the second design (Mad, 2026-12-04):
   bottom and the rear. It must not hang below the frame.
 - Main use: hanging from a steel strip at a bookshelf, held by the top three magnets. Standing is
   optional, at about 7° tilt, on feet built into the end pieces that reach 11 mm behind the frame (H2).
-- Magnet screws go into all six M3 inserts (four corners, two centres); they clamp the frame pieces.
+- Screws in the six M3 inserts clamp the frame pieces: magnet screws in the top three, plain M3 screws
+  in the bottom three. Mad has only three working magnet screws (a fourth has a broken magnet).
+- Magnet diameter about 13 mm and about 8 g per magnet screw (Mad); the model keeps 14 mm.
 - Panel thickness: 13.8 mm (caliper).
 
 Open:
 
 1. Mad: review the renders in `CAD/build/preview/` and the model in `CAD/build/frame_assembly.FCStd`.
-2. Measure `MAG_D`, `BOARD_OVERHANG` and `MAG_MASS` (see `CAD/README.md`).
+2. Measure `BOARD_OVERHANG` (see `CAD/README.md`).
 3. Check in the slicer, test print, and compare the SHT40 with a reference thermometer.

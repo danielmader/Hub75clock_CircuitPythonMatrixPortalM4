@@ -14,8 +14,9 @@ stands on them and leans back 7°.
 Seen from the front, the frame is 286 × 144 mm: 15 mm wide at the ends, 8 mm at the top and bottom.
 It is 28 mm deep. The front band covers the panel edge by 0.5 mm.
 
-Each piece is held by the magnet screws in the panel's M3 inserts: the end pieces by the corner
-magnets, the bars by the centre magnets. Each magnet presses a 1.6 mm flange of the frame onto the panel.
+Screws in the panel's six M3 inserts hold the pieces. Each screw presses a 1.6 mm flange of the frame
+onto the panel. The top three inserts take the magnet screws, the bottom three take plain M3 screws.
+The clock hangs by the top magnets only.
 
 The SHT40 sits in its own chamber in the bottom bar, 70 mm from the MatrixPortal end. A wall
 separates the chamber from the panel, with a 2 mm air gap. The chamber is open to the rear and has
@@ -26,7 +27,8 @@ chamber from the top.
 
 ## Parts to buy
 
-- 2 more magnet screws for the centre inserts (top and bottom). An M3 screw also works at the bottom.
+- 3 screws M3 for the bottom inserts. Length: 1.6 mm flange plus the thread depth of the insert.
+  The head sits in a 15.5 mm tube, so it needs no washer.
 - 2 screws M2.5 × 5, self-tapping, for the SHT40 board.
 
 ## Print
@@ -37,9 +39,9 @@ The parts are designed to print without supports; this is not yet checked in a s
 
 ## Assembly
 
-1. Unscrew all magnets. Unplug the USB cable.
+1. Unscrew the magnet screws. Unplug the USB cable.
 2. Slide the end pieces onto the panel ends, and the bars onto the top and bottom edges.
-3. Screw in the six magnets through the flanges.
+3. Screw the three magnet screws into the top inserts, and three M3 screws into the bottom inserts.
 4. Screw the SHT40 to the posts in the chamber, components to the rear. Plug in the STEMMA QT cable.
 
 ## Build and check
@@ -53,7 +55,7 @@ PYOPENGL_PLATFORM=egl uvx --with pyrender --with trimesh python render_preview.p
 `build/frame_assembly.FCStd` (open it in FreeCAD) and `build/check_report.txt`. It fails if a check fails.
 The checks are:
 
-- no overlap of the frame with the panel, the magnets, the MatrixPortal M4 and the SHT40 (Adafruit STEP models)
+- no overlap of the frame with the panel, the top magnets, the MatrixPortal M4 and the SHT40 (Adafruit STEP models)
 - no overlap between the pieces
 - the frame stays behind the magnet faces
 - a 15 × 9 mm USB-C overmould fits through the opening
@@ -63,11 +65,9 @@ The checks are:
 
 ## Values still to measure
 
-`housing.py` marks estimates with `CHECK`. Measure these before printing:
+`housing.py` marks estimates with `CHECK`. Measure this before printing:
 
-- `MAG_D`: magnet diameter (now 14.0, from a photo)
 - `BOARD_OVERHANG`: how far the USB edge of the MatrixPortal sticks out past the panel edge (now 10.5, from a photo)
-- `MAG_MASS`: mass of one magnet screw (now 8 g, for the stability check)
 
 ## Sources (`ref/`)
 
