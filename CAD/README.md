@@ -1,69 +1,73 @@
-# Housing (3D print)
+# Frame (3D print)
 
-A modular housing for the clock: the panel back stays open, so the panel does not trap heat.
+A box frame around the LED panel. Its rear is 0.8 mm behind the magnet faces, so the clock can hang
+from a steel strip by its top magnets. Two feet are part of the end pieces: on a shelf the clock
+stands on them and leans back 7°.
 
-| File in `build/` | Count | What it is |
-|---|---|---|
-| `endcap_with_sensor_pod.stl` | 1 | Cap over the MatrixPortal M4 at the panel end, with the SHT40 pod below the bottom edge |
-| `foot_x2.stl` | 2 | Table foot. It holds one bottom magnet with a steel washer. The panel leans back 15°. |
-| `spacer_ring_x2.stl` | 2 | Goes under the two magnets at the other end, so all four magnet faces are level |
+| File in `build/` | What it is |
+|---|---|
+| `end_board.stl` | End piece at the MatrixPortal end: cover over the board, USB-C opening, holes for RESET/UP/DOWN, foot |
+| `end_plain.stl` | End piece at the other end, with foot |
+| `bar_top.stl` | Top bar, 216 mm |
+| `bar_bottom.stl` | Bottom bar, 216 mm, with the SHT40 chamber |
 
-The cap has:
+Seen from the front, the frame is 286 × 144 mm: 15 mm wide at the ends, 8 mm at the top and bottom.
+It is 28 mm deep. The front band covers the panel edge by 0.5 mm.
 
-- an opening for the USB-C plug (overmould up to 15 × 9 mm). Straight and angled plugs fit.
-- three holes for RESET, UP and DOWN. Press the buttons with a pin.
-- a flange under each of the two magnets at that end. The magnet screws clamp the cap to the panel.
-  The flange lifts these magnets by 1.6 mm; the spacer rings lift the other two by the same amount.
-- a sensor pod 3 mm below the panel's bottom edge. It is open to the front, and has holes to the rear and the bottom.
-  The STEMMA QT cable (100 mm) goes from the cap into the pod.
+Each piece is held by the magnet screws in the panel's M3 inserts: the end pieces by the corner
+magnets, the bars by the centre magnets. Each magnet presses a 1.6 mm flange of the frame onto the panel.
 
-On the steel rail, the four magnets hold the clock. The cap stays 0.8 mm behind the magnet faces.
+The SHT40 sits in its own chamber in the bottom bar, 70 mm from the MatrixPortal end. A wall
+separates the chamber from the panel, with a 2 mm air gap. The chamber is open to the rear and has
+slots in the bottom face. When the clock stands, the bottom bar is 2.5 to 6 mm above the shelf.
+
+The STEMMA QT cable (100 mm) leaves the board cover through a notch at the bottom and enters the
+chamber from the top.
 
 ## Parts to buy
 
-- 2 steel washers DIN 9021 M5 (15 mm outside diameter), galvanised steel, not stainless steel.
-  Glue one into the pocket of each foot. The pocket is 1.2 mm deep; suppliers sell 1.2 mm and 1.5 mm
-  thick washers. For another thickness, set `WASHER_T` in `housing.py`.
-- 2 screws M2.5 × 6, self-tapping, for the SHT40 board (or a drop of hot glue).
+- 2 more magnet screws for the centre inserts (top and bottom). An M3 screw also works at the bottom.
+- 2 screws M2.5 × 5, self-tapping, for the SHT40 board.
 
 ## Print
 
 Material: PETG is recommended (more heat-resistant than PLA).
-The STL files are already in print orientation: the cap lies on its rear face, the feet stand on their base.
+The STL files are in print orientation: each piece lies on its outer face.
 The parts are designed to print without supports; this is not yet checked in a slicer.
 
 ## Assembly
 
-1. Unscrew the four magnets.
-2. Put the cap over the MatrixPortal end. Screw the two magnets at that end through the cap flanges.
-3. Put the spacer rings under the two magnets at the other end and screw them in.
-4. Screw the SHT40 to the posts in the pod, components to the front. Plug in the STEMMA QT cable
-   through the opening between cap and pod.
+1. Unscrew all magnets. Unplug the USB cable.
+2. Slide the end pieces onto the panel ends, and the bars onto the top and bottom edges.
+3. Screw in the six magnets through the flanges.
+4. Screw the SHT40 to the posts in the chamber, components to the rear. Plug in the STEMMA QT cable.
 
 ## Build and check
 
 ```sh
-./build.sh                                                        # FreeCAD 1.1 headless
-uvx --with numpy-stl --with matplotlib python render_preview.py   # PNGs in build/preview/
+./build.sh                                                                        # FreeCAD 1.1 headless
+PYOPENGL_PLATFORM=egl uvx --with pyrender --with trimesh python render_preview.py  # PNGs in build/preview/
 ```
 
 `housing.py` holds all dimensions at the top. `build.sh` writes STEP and STL files, the assembly
-`build/housing_assembly.FCStd` (open it in FreeCAD to look at the parts in place) and
-`build/check_report.txt`. It fails if a check fails. The checks are:
+`build/frame_assembly.FCStd` (open it in FreeCAD) and `build/check_report.txt`. It fails if a check fails.
+The checks are:
 
-- no overlap of the cap with the panel, the MatrixPortal M4, the SHT40 and the magnets (Adafruit STEP models)
-- the cap stays behind the magnet faces
+- no overlap of the frame with the panel, the magnets, the MatrixPortal M4 and the SHT40 (Adafruit STEP models)
+- no overlap between the pieces
+- the frame stays behind the magnet faces
 - a 15 × 9 mm USB-C overmould fits through the opening
-- the feet touch nothing but the magnets, and the panel's centre of mass is over the feet
+- standing on the feet, the clock tips over only beyond 10° (masses estimated, see `housing.py`)
 - the STEMMA QT cable can reach the sensor
+- each piece is one solid and fits a 250 mm print bed
 
 ## Values still to measure
 
 `housing.py` marks estimates with `CHECK`. Measure these before printing:
 
-- `PANEL_T`: panel thickness from LED face to the rear of the plastic frame (now 14.0, retailer data)
 - `MAG_D`: magnet diameter (now 14.0, from a photo)
 - `BOARD_OVERHANG`: how far the USB edge of the MatrixPortal sticks out past the panel edge (now 10.5, from a photo)
+- `MAG_MASS`: mass of one magnet screw (now 8 g, for the stability check)
 
 ## Sources (`ref/`)
 

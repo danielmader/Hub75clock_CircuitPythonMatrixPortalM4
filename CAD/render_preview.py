@@ -1,77 +1,74 @@
-"""Render PNG previews of the assembly from build/preview/*.stl.
+"""Render PNG previews of the standing assembly from build/preview/*.stl (headless, EGL).
 
-Run: uvx --with numpy-stl --with matplotlib python render_preview.py
+Run: PYOPENGL_PLATFORM=egl uvx --with pyrender --with trimesh python render_preview.py
 """
 
 import os
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-from stl import mesh
+import pyrender
+import trimesh
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PREV = os.path.join(HERE, "build", "preview")
-PARTS = {  # name: colour
-    "panel": "#303030",
-    "magnets": "#b0b0b0",
-    "matrixportal": "#1f5f3f",
-    "sht40": "#3050c0",
-    "cap": "#e08020",
-    "feet": "#4090d0",
+PARTS = {  # name: RGB colour
+    "panel": (0.12, 0.12, 0.12),
+    "magnets": (0.7, 0.7, 0.72),
+    "matrixportal": (0.1, 0.4, 0.25),
+    "sht40": (0.2, 0.3, 0.8),
+    "frame": (0.85, 0.5, 0.15),
 }
-VIEWS = {  # name: (elev, azim, xlim or None); azim 90 looks at the LED face
-    "front": (5, 90, None),
-    "rear": (5, -90, None),
-    "rear_3-4": (20, -130, None),
-    "side_standing": (0, 180, None),
-    "cap_rear_closeup": (30, -120, (-160, -30)),
-    "cap_front_closeup": (10, 120, (-160, -30)),
+# name: camera direction (from target towards camera, world coords: Y up, Z = rear), zoom target
+VIEWS = {
+    "front": ((0.0, 0.15, -1.0), None),
+    "front_3-4": ((-0.6, 0.3, -1.0), None),
+    "rear_3-4": ((-0.7, 0.4, 1.0), None),
+    "side_standing": ((-1.0, 0.0, 0.0), None),
+    "board_end_rear": ((-0.8, 0.5, 1.0), (-110.0, 0.0, 5.0)),
+    "sensor_chamber_rear": ((0.0, -0.5, 1.0), (-58.0, -60.0, 8.0)),
 }
 
 
-def shade(vectors, colour):
-    n = np.cross(vectors[:, 1] - vectors[:, 0], vectors[:, 2] - vectors[:, 0])
-    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-    light = np.array([0.3, 0.8, -0.5])
-    light /= np.linalg.norm(light)
-    k = 0.45 + 0.55 * np.abs(n @ light)
-    base = np.array(matplotlib.colors.to_rgb(colour))
-    return np.clip(base[None, :] * k[:, None], 0, 1)
+def look_at(eye, target, up=(0, 1, 0)):
+    f = np.asarray(target, float) - eye
+    f /= np.linalg.norm(f)
+    r = np.cross(f, up)
+    r /= np.linalg.norm(r)
+    u = np.cross(r, f)
+    m = np.eye(4)
+    m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = r, u, -f, eye
+    return m
 
 
 def main():
-    meshes = {n: mesh.Mesh.from_file(os.path.join(PREV, n + ".stl")) for n in PARTS}
-    for view, (elev, azim, xlim) in VIEWS.items():
-        fig = plt.figure(figsize=(12, 8), dpi=100)
-        ax = fig.add_subplot(projection="3d")
-        faces, colours = [], []
-        for name, m in meshes.items():
-            # plot axes (x, -z, y): world Y up, rotation only (no mirror)
-            v = np.stack([m.vectors[:, :, 0], -m.vectors[:, :, 2], m.vectors[:, :, 1]], axis=2)
-            faces.append(v)
-            colours.append(shade(v, PARTS[name]))
-        # one collection, so matplotlib depth-sorts the faces of all parts together
-        faces, colours = np.vstack(faces), np.vstack(colours)
-        ax.add_collection3d(Poly3DCollection(faces, facecolors=colours, linewidths=0))
-        pts = faces.reshape(-1, 3)
-        lo, hi = pts.min(axis=0), pts.max(axis=0)
-        if xlim:
-            lo[0], hi[0] = xlim
-            lo[2], hi[2] = -100, 75
-        c, r = (lo + hi) / 2, (hi - lo).max() / 2
-        ax.set_xlim(c[0] - r, c[0] + r)
-        ax.set_ylim(c[1] - r, c[1] + r)
-        ax.set_zlim(c[2] - r, c[2] + r)
-        ax.set_box_aspect((1, 1, 1))
-        ax.view_init(elev=elev, azim=azim)
-        ax.set_axis_off()
-        ax.set_title(view)
-        fig.savefig(os.path.join(PREV, view + ".png"), bbox_inches="tight")
-        plt.close(fig)
+    meshes = {}
+    for f in sorted(os.listdir(PREV)):
+        name = f[:-4]
+        if f.endswith(".stl"):
+            meshes[name] = (trimesh.load(os.path.join(PREV, f)), PARTS[name.split("_")[0]])
+    lo = np.min([m.bounds[0] for m, _ in meshes.values()], axis=0)
+    hi = np.max([m.bounds[1] for m, _ in meshes.values()], axis=0)
+    centre, radius = (lo + hi) / 2, np.linalg.norm(hi - lo) / 2
+    renderer = pyrender.OffscreenRenderer(1400, 900)
+    for view, (direction, target) in VIEWS.items():
+        scene = pyrender.Scene(bg_color=(1, 1, 1, 1), ambient_light=(0.35, 0.35, 0.35))
+        for m, colour in meshes.values():
+            mat = pyrender.MetallicRoughnessMaterial(baseColorFactor=(*colour, 1.0), roughnessFactor=0.7)
+            scene.add(pyrender.Mesh.from_trimesh(m, material=mat, smooth=False))
+        d = np.asarray(direction, float)
+        d /= np.linalg.norm(d)
+        tgt = centre if target is None else np.asarray(target, float)
+        dist = radius * 3.1 if target is None else radius * 0.9
+        pose = look_at(tgt + d * dist, tgt)
+        scene.add(pyrender.PerspectiveCamera(yfov=np.radians(30)), pose=pose)
+        scene.add(pyrender.DirectionalLight(intensity=3.0), pose=pose)
+        scene.add(pyrender.DirectionalLight(intensity=2.0), pose=look_at(tgt + np.array([0.5, 1, 0.3]) * dist, tgt))
+        color, depth = renderer.render(scene)
+        color = color.copy()
+        color[depth == 0] = 255  # white background
+        Image.fromarray(color).save(os.path.join(PREV, view + ".png"))
+    renderer.delete()
 
 
 main()
