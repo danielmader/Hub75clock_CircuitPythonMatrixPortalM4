@@ -21,6 +21,7 @@ Decisions for the second design (Mad, 2026-12-04):
 - Magnet diameter about 13 mm and about 8 g per magnet screw (Mad); the model keeps 14 mm.
 - The USB edge of the MatrixPortal sticks out 11.1 mm past the panel edge (Mad, measured).
 - Panel thickness: 13.8 mm (caliper).
+- Printer: 256 × 256 mm bed, 256 mm build height (Mad), so the halves can print standing.
 
 Open:
 
