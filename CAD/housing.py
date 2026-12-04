@@ -81,7 +81,7 @@ PETG_DENSITY = 1.27 * 0.8  # g/cm3, printed (estimate for thin walls)
 # Derived
 XP, YP = PANEL_L / 2, PANEL_H / 2
 XF, YF = XP + FE, YP + FT
-Z_FRONT = -PANEL_T - FRONT
+Z_FRONT = -PANEL_T - FIT - FRONT  # FIT: the pieces slide on; the flanges clamp from the rear
 MAG_TOP = FLANGE_T + MAG_H
 ZT = MAG_TOP - RAIL_GAP  # rear plane of the frame
 XU = -XP - BOARD_OVERHANG  # USB edge of the board
@@ -149,8 +149,10 @@ def make_chamber():
     """Walls of the sensor chamber, and the cuts it needs in the bar."""
     zi = Z_FRONT + FRONT
     walls = [
-        box(CH_X0 - WALL, CH_X0, -YF, CHAMBER_TOP, zi, ZT),
-        box(CH_X1, CH_X1 + WALL, -YF, CHAMBER_TOP, zi, ZT),
+        box(CH_X0 - WALL, CH_X0, -YF, -YP - FIT, zi, ZT),
+        box(CH_X1, CH_X1 + WALL, -YF, -YP - FIT, zi, ZT),
+        box(CH_X0 - WALL, CH_X0, -YP - FIT, CHAMBER_TOP, PARTITION_Z, ZT),  # behind the panel
+        box(CH_X1, CH_X1 + WALL, -YP - FIT, CHAMBER_TOP, PARTITION_Z, ZT),
         box(CH_X0 - WALL, CH_X1 + WALL, CHAMBER_TOP - WALL, CHAMBER_TOP, PARTITION_Z, ZT),
         box(CH_X0, CH_X1, -YP - FIT - WALL, CHAMBER_TOP, PARTITION_Z, PART_Z1),  # behind panel
         box(CH_X0, CH_X1, -YP - FIT - WALL, -YP - FIT, zi, PART_Z1),  # under panel edge
@@ -288,6 +290,27 @@ def overlap(a, b):
     return a.common(b).Volume
 
 
+SLIDE = {  # direction in which each piece comes off; it slides on in the opposite one
+    "end_board": V(-1, 0, 0),
+    "end_plain": V(1, 0, 0),
+    "bar_top": V(0, 1, 0),
+    "bar_bottom": V(0, -1, 0),
+}
+
+
+def slide_overlap(piece, direction, obstacles, step=1.0):
+    """Worst overlap (mm3) while the piece slides off along direction until it is clear."""
+    worst, s = 0.0, 0.0
+    while True:
+        s += step
+        p = piece.copy()
+        p.translate(direction * s)
+        hits = [o for o in obstacles if p.BoundBox.intersect(o.BoundBox)]
+        if not hits:
+            return worst, s
+        worst = max(worst, sum(overlap(p, o) for o in hits))
+
+
 def stability(pieces):
     """Tipping angles (deg) when standing on the feet; mass estimates as noted above."""
     items = [(PANEL_MASS, V(0, 0, -PANEL_T / 2)), (MP_MASS, mp_global(MP_L / 2, MP_W / 2, 3))]
@@ -326,6 +349,13 @@ def check(report, pieces, panel, mp, sht, mags):
     names = list(pieces)
     worst = max(overlap(pieces[a], pieces[b]) for i, a in enumerate(names) for b in names[i + 1:])
     item("pieces overlap each other mm3", round(worst, 3), worst < 1e-3)
+    front = frame.common(box(-XF - 1, XF + 1, -YF - 50, YF + 1, Z_FRONT - 1, -PANEL_T / 2))
+    gap = front.distToShape(panel)[0]
+    item("gap frame front half <-> panel (mm)", round(gap, 2), gap >= FIT - 0.01)
+    obstacles = [panel] + list(mp.Solids)  # magnets and SHT40 go in after the frame
+    for name, p in pieces.items():
+        v, s = slide_overlap(p, SLIDE[name], obstacles)
+        item(f"{name} slides on along {tuple(SLIDE[name])} ({s:.0f} mm), overlap mm3", round(v, 3), v < 1e-3)
     rear = frame.cut(make_foot(-1).fuse(make_foot(1))).BoundBox.ZMax
     item("frame (without feet) behind magnet faces by (mm)", round(MAG_TOP - rear, 2), rear <= MAG_TOP - 0.5)
     u = mp_global(0, USB_YC, USB_ZC)

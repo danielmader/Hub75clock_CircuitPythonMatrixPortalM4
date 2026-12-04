@@ -39,8 +39,12 @@ The parts are designed to print without supports; this is not yet checked in a s
 
 ## Assembly
 
-1. Unscrew the magnet screws. Unplug the USB cable.
-2. Slide the end pieces onto the panel ends, and the bars onto the top and bottom edges.
+The panel is not dropped into the frame: the frame is built around it. Each piece slides on from
+its own side and has 0.3 mm play to the panel; the screws then press its flanges onto the rear.
+
+1. Unscrew the magnet screws. Unplug the USB cable. Leave the MatrixPortal plugged into the panel.
+2. Slide the end pieces onto the panel ends: the one with the cover from the
+   MatrixPortal end, over the board. Slide the bars onto the top and bottom edges. The order does not matter.
 3. Screw the three magnet screws into the top inserts, and three M3 screws into the bottom inserts.
 4. Screw the SHT40 to the posts in the chamber, components to the rear. Plug in the STEMMA QT cable.
 
@@ -57,6 +61,8 @@ The checks are:
 
 - no overlap of the frame with the panel, the top magnets, the MatrixPortal M4 and the SHT40 (Adafruit STEP models)
 - no overlap between the pieces
+- 0.3 mm gap between the frame and the panel at the front
+- each piece slides on from its side without touching the panel or the MatrixPortal M4
 - the frame stays behind the magnet faces
 - a 15 × 9 mm USB-C overmould fits through the opening
 - standing on the feet, the clock tips over only beyond 10° (masses estimated, see `housing.py`)
