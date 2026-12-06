@@ -9,7 +9,7 @@ import secrets
 
 print("Hello World!")
 
-print(secrets.creds_dict)  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+print(secrets.creds_dict)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
 ## settings.toml
 print(os.getenv("test_variable"))
@@ -28,4 +28,4 @@ with open('secrets.json', 'r') as f:
     secrets_dict = json.load(f)
 print(secrets_dict)
 
-print(secrets.creds_dict)  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+print(secrets.creds_dict)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
