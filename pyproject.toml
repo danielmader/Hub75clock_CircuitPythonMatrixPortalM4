@@ -1,8 +1,46 @@
+[project]
+name = "hub75clock-circuitpython-matrixportal-m4"
+version = "0.1.0"
+description = "Clock for a 64x32 HUB75 LED matrix on an Adafruit MatrixPortal M4 with CircuitPython"
+readme = "README.md"
+## The code in src/ runs on the board. The host environment only holds tools
+## and typed host versions of the libraries.
+requires-python = "==3.11.*"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    ## CircuitPython core stubs (board, displayio, rgbmatrix, rtc, ...).
+    ## After every sync, select the board pins:
+    ##     uv run circuitpython_setboard matrixportal_m4
+    "circuitpython-stubs",
+    ## Adafruit libraries (host versions, typed - used by the checkers and Blinka).
+    ## The libraries for the board come from requirements.txt via circup.
+    "adafruit-blinka",
+    "adafruit-blinka-displayio",
+    "adafruit-circuitpython-matrixportal",
+    "adafruit-circuitpython-esp32spi",
+    "adafruit-circuitpython-connectionmanager",
+    "adafruit-circuitpython-ntp",
+    "adafruit-circuitpython-display-text",
+    "adafruit-circuitpython-bitmap-font",
+    "adafruit-circuitpython-imageload",
+    "adafruit-circuitpython-neopixel",
+    ## Tools
+    "circup",
+    "basedpyright",
+    "ty",
+    "ruff",
+    "mpremote",
+]
+
+[tool.uv]
+package = false
 
 ## --- ty (Typechecker, CLI & VSCode-Extension) --------------------------------
 ## Die CircuitPython-Stubs sind reguläre PEP-561-Pakete im .venv - im Gegensatz
 ## zu den MicroPython-Projekten ist hier KEIN eigenes Typeshed nötig.
-## Boardspezifische Pins: .venv/bin/circuitpython_setboard matrixportal_m4
+## Boardspezifische Pins: uv run circuitpython_setboard matrixportal_m4
 [tool.ty.src]
 include = ["src"]
 exclude = ["src/_archive_"]
