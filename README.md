@@ -124,6 +124,9 @@ In the console, Ctrl-C stops the program ("Press any key to enter the REPL.
 Use CTRL-D to reload."), Ctrl-D restarts `code.py`, Ctrl-] closes the
 terminal. Your user needs to be in the group `dialout` to open the port.
 
+`board_test.ipynb` goes through these steps on the board, cell by cell, and
+checks the output (how to use: its first cell).
+
 # Development: linting & type checking
 
 ## Running the checkers

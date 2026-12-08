@@ -1,5 +1,23 @@
 # Status
 
+## Test `testing` before the merge into `main` (open, 2026-12-08)
+
+`testing` brings the housing (`CAD/`) and changes the host setup (uv) and the
+README. The working tree adds, not yet committed: `src/code.py` disables the
+SHT40 readout when the I2C bus or the sensor is missing, instead of trying
+every 10 s. Also new: the notebook `board_test.ipynb` and its kernel
+`ipykernel` in the dev dependencies.
+
+Checked on the host (2026-12-08): basedpyright, ty and ruff pass. Not yet
+checked: the MatrixPortal M4 (no host simulation for CircuitPython).
+
+The steps and their checks are in `board_test.ipynb`: run it cell by cell
+(how to use: its first cell). Its last cell lists the results; paste them
+into the chat.
+
+After the test: report the results; then Claude commits the change on
+`testing` and opens the pull request `testing` → `main`.
+
 ## Housing (`CAD/`), 2026-12-04
 
 Second design modelled in `CAD/housing.py`: box frame in two halves with integrated feet (variant H2,

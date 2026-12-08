@@ -10,6 +10,8 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    ## Jupyter kernel for board_test.ipynb
+    "ipykernel",
     ## CircuitPython core stubs (board, displayio, rgbmatrix, rtc, ...).
     ## After every sync, select the board pins:
     ##     uv run circuitpython_setboard matrixportal_m4
