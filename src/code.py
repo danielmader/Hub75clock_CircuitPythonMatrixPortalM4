@@ -353,11 +353,20 @@ print(  "**** SHT40 Temperature & Pressure Sensor ****")
 print(  "*********************************************")
 
 ## To use default I2C bus (most boards)
-i2c_bus = board.I2C()  # uses board.SCL and board.SDA
-# i2c_bus = board.STEMMA_I2C()  # For using the built-in STEMMA QT connector on a microcontroller
+## Without a usable bus (board.I2C() raises, e.g. when no pull-ups are found)
+## or without the SHT40 the clock runs and shows no sensor values.
+try:
+    i2c_bus = board.I2C()  # uses board.SCL and board.SDA
+    # i2c_bus = board.STEMMA_I2C()  # For using the built-in STEMMA QT connector on a microcontroller
+except Exception as e:
+    print("!! I2C bus not available:", e)
+    i2c_bus = None
+sht40_enabled = i2c_bus is not None
 
 def lock_i2c_with_timeout(timeout_s=I2C_LOCK_TIMEOUT):
     """Try to acquire I2C lock and return True on success, False on timeout."""
+    if i2c_bus is None:
+        return False
     started = time.monotonic()
     while not i2c_bus.try_lock():
         if time.monotonic() - started >= timeout_s:
@@ -366,17 +375,22 @@ def lock_i2c_with_timeout(timeout_s=I2C_LOCK_TIMEOUT):
     return True
 
 
-if lock_i2c_with_timeout():
+SHT40_SENSOR = 0x44  # i2c_devices[1]
+
+if i2c_bus is None:
+    print("!! SHT40 readout disabled.")
+elif lock_i2c_with_timeout():
     try:
         i2c_devices = i2c_bus.scan()
         print("\n## I2C device addresses found:")
         print(">", [(device_address, hex(device_address)) for device_address in i2c_devices])
     finally:
         i2c_bus.unlock()
+    if SHT40_SENSOR not in i2c_devices:
+        print("!! SHT40 not found at", hex(SHT40_SENSOR), "- SHT40 readout disabled.")
+        sht40_enabled = False
 else:
     print("!! I2C lock timeout during startup scan; continuing without scan.")
-
-SHT40_SENSOR = 0x44  # i2c_devices[1]
 SHT40_MODES = (
     ("SERIAL_NUMBER", 0x89, "Serial number", 0.01),
     ("NOHEAT_HIGHPRECISION", 0xFD, "No heater, high precision", 0.01),
@@ -426,6 +440,9 @@ def read_sensor():
     """
     mode = SHT40_MODES[1]  # NOHEAT_HIGHPRECISION
 
+    if not sht40_enabled:
+        return None, None
+    assert i2c_bus is not None  # sht40_enabled implies a bus
     if not lock_i2c_with_timeout():
         raise RuntimeError("I2C lock timeout while reading SHT40")
 

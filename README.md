@@ -107,6 +107,10 @@ shows the real mount point.
 
 # Run code
 
+Without the SHT40 (or without a usable I2C bus) the clock runs, shows
+`--.-°  --.-%` and prints a line starting with `!!` at startup. Without
+Wi-Fi credentials it runs offline on the board's RTC.
+
 CircuitPython runs `code.py` from the drive. It restarts it by itself every
 time a file on `CIRCUITPY` changes. To run one of the other scripts
 (`code_Network+Display.py`, `code_scrolling text.py`, ...), copy it to the
