@@ -3,20 +3,22 @@
 ## Test `testing` before the merge into `main` (open, 2026-12-08)
 
 `testing` brings the housing (`CAD/`) and changes the host setup (uv) and the
-README. The working tree adds, not yet committed: `src/code.py` disables the
-SHT40 readout when the I2C bus or the sensor is missing, instead of trying
-every 10 s. Also new: the notebook `board_test.ipynb` and its kernel
-`ipykernel` in the dev dependencies.
+README. It also brings: `src/code.py` disables the SHT40 readout when the
+I2C bus or the sensor is missing, instead of trying every 10 s. Also new: the
+notebook `board_test.ipynb` and its kernel `ipykernel` in the dev
+dependencies. ty and ruff are the only checkers; basedpyright is gone, and
+`Hub75clock_CircuitPythonMatrixPortalM4.code-workspace` switches Pylance off
+(Mad, 2026-12-08).
 
-Checked on the host (2026-12-08): basedpyright, ty and ruff pass. Not yet
+Checked on the host (2026-12-08): ty and ruff pass. Not yet
 checked: the MatrixPortal M4 (no host simulation for CircuitPython).
 
 The steps and their checks are in `board_test.ipynb`: run it cell by cell
 (how to use: its first cell). Its last cell lists the results; paste them
 into the chat.
 
-After the test: report the results; then Claude commits the change on
-`testing` and opens the pull request `testing` → `main`.
+After the test: report the results; then Claude fixes what failed and
+opens the pull request `testing` → `main`.
 
 ## Housing (`CAD/`), 2026-12-04
 

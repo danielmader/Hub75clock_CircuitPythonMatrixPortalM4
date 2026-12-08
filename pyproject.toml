@@ -30,7 +30,6 @@ dev = [
     "adafruit-circuitpython-neopixel",
     ## Tools
     "circup",
-    "basedpyright",
     "ty",
     "ruff",
     "mpremote",

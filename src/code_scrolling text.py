@@ -9,8 +9,7 @@
 
 ## Die rgbmatrix-Stubs deklarieren die Pin-Parameter fälschlich als DigitalInOut;
 ## tatsächlich (und in allen offiziellen Beispielen) werden microcontroller.Pin
-## übergeben - daher dateiweit unterdrückt (für ty per Override in pyproject.toml).
-# pyright: reportArgumentType=false
+## übergeben - daher für ty per Override in pyproject.toml unterdrückt.
 
 import adafruit_display_text.label
 import board

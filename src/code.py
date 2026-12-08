@@ -628,7 +628,7 @@ def update_display(*, now: time.struct_time | tuple | None=None):
     # time_str_stdout = "{}:{:02d}".format(time_str_display, seconds)
     clock_label.text = time_str_display
     ## bounding_box liefert 4 Werte; die Annotation in adafruit_display_text ist falsch (Tuple[int, int])
-    bbx, bby, bbwidth, bbh = clock_label.bounding_box  # pyright: ignore
+    bbx, bby, bbwidth, bbh = clock_label.bounding_box
 
     clock_label.x = round(display.width / 2 - bbwidth / 2)  # centered
     clock_label.y = display.height // 3
@@ -652,7 +652,7 @@ def update_display(*, now: time.struct_time | tuple | None=None):
 
     sensor_label.text = sensor_str
     ## bounding_box liefert 4 Werte; die Annotation in adafruit_display_text ist falsch (Tuple[int, int])
-    bbx, bby, bbwidth, bbh = sensor_label.bounding_box  # pyright: ignore
+    bbx, bby, bbwidth, bbh = sensor_label.bounding_box
     sensor_label.x = round(display.width / 2 - bbwidth / 2)  # centered
     sensor_label.y = 26
     update_status_markers(now_monotonic)

@@ -1,7 +1,0 @@
-{
-    // The .venv is created by `uv sync` (see README: Installation).
-    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-    // Use the checkers from the .venv instead of the versions bundled with the extensions.
-    "ty.importStrategy": "fromEnvironment",
-    "basedpyright.importStrategy": "fromEnvironment"
-}

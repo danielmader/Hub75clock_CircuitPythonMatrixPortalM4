@@ -50,9 +50,8 @@ on the host; it gets Python 3.11 itself if needed (`.python-version`).
 * the typed Adafruit libraries (`adafruit-circuitpython-*`) plus Blinka —
   these give the checkers the real APIs of `adafruit_display_text` & Co.
   They are host copies; the board gets its libraries through circup.
-* `circup` (libraries for the board), `basedpyright` (same engine as
-  Pylance), `ty`, `ruff`, `mpremote` (brings pyserial and its terminal
-  `pyserial-miniterm`)
+* `circup` (libraries for the board), `ty`, `ruff`, `mpremote` (brings
+  pyserial and its terminal `pyserial-miniterm`)
 
 Run every tool with `uv run <tool>`; there is no venv to activate.
 
@@ -131,27 +130,26 @@ checks the output (how to use: its first cell).
 
 ## Running the checkers
 
-    uv run basedpyright src       ## config: pyrightconfig.json
     uv run ty check               ## config: pyproject.toml [tool.ty]
     uv run ruff check src         ## config: pyproject.toml [tool.ruff]
 
-All three must pass without errors. Notes:
+Both must pass without errors. ty and ruff are the only checkers (Mad,
+2026-12-08). Notes:
 
 * `src/_archive_/` (dated snapshots) is excluded from checking.
-* A few upstream stub quirks are deliberately suppressed with comments in the
-  code or overrides in `pyproject.toml`:
+* A few upstream stub quirks are deliberately suppressed with overrides in
+  `pyproject.toml` (`[[tool.ty.overrides]]`):
   * `adafruit_bitmap_font` names the `get_glyph` parameter `code_point`, the
-    `FontProtocol` of circuitpython-stubs expects `codepoint` → ty override.
-  * `adafruit_display_text` annotates `bounding_box` as `Tuple[int, int]`,
-    but it returns 4 values → per-line `# pyright: ignore`.
+    `FontProtocol` of circuitpython-stubs expects `codepoint`.
   * The `rgbmatrix` stubs declare the pin parameters as `DigitalInOut`,
-    but the real API (and every official example) takes `microcontroller.Pin`
-    → file-level suppression in `code_scrolling text.py`.
+    but the real API (and every official example) takes `microcontroller.Pin`.
 * The on-device `secrets.py` (gitignored) shadows the CPython stdlib module
   `secrets` — the example carries per-line ignores for this.
 
 ## VSCode
 
-Recommended extensions: **Pylance** (or basedpyright) and **ty**.
-`.vscode/settings.json` points the extensions to `.venv/bin/python` and makes
-them use the checkers from the venv.
+Recommended extensions: **ty** and **Ruff**. Open
+`Hub75clock_CircuitPythonMatrixPortalM4.code-workspace`: it uses ty and ruff
+from the venv and switches Pylance off (`"python.languageServer": "None"`).
+VS Code reads that setting only from the user or the workspace settings:
+when you open several folders together, put it into their `*.code-workspace`.
