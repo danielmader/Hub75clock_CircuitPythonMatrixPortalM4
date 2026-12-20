@@ -133,7 +133,7 @@ checks the output (how to use: its first cell).
     uv run ty check               ## config: pyproject.toml [tool.ty]
     uv run ruff check src         ## config: pyproject.toml [tool.ruff]
 
-Both must pass without errors. ty and ruff are the only checkers (Mad,
+Both must pass without errors. ty and ruff are the only checkers (danielmader,
 2026-12-08). Notes:
 
 * `src/_archive_/` (dated snapshots) is excluded from checking.
